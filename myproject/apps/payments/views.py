@@ -34,7 +34,7 @@ from apps.orders.services import confirm_payment, cancel_order
 logger = logging.getLogger(__name__)
 
 
-MANUAL_PAYMENT_METHODS = ['gcash', 'bank_transfer', 'cod', 'maya', 'instapay', 'other']
+MANUAL_PAYMENT_METHODS = ['gcash', 'bank_transfer', 'maya', 'instapay', 'other']
 
 # Payment instructions shown to customers per method
 PAYMENT_INSTRUCTIONS = {
@@ -77,15 +77,6 @@ PAYMENT_INSTRUCTIONS = {
             'Submit your InstaPay reference number and screenshot URL below.',
         ],
         'fields_required': ['reference_number', 'proof_url'],
-    },
-    'cod': {
-        'label': 'Cash on Delivery',
-        'instructions': [
-            'Prepare the exact amount in cash upon delivery.',
-            'Payment is collected by the courier at your door.',
-            'No advance payment required — your order will be processed immediately.',
-        ],
-        'fields_required': [],   # No proof needed for COD
     },
     'other': {
         'label': 'Other Payment Method',

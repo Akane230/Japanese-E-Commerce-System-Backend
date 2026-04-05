@@ -14,6 +14,7 @@ from django.conf import settings
 class OrderItem(EmbeddedDocument):
     product_id = StringField(required=True)
     sku = StringField(max_length=100)
+    slug = StringField(max_length=600)
     name = StringField(max_length=500, required=True)
     name_ja = StringField(max_length=500)
     thumbnail = StringField()
@@ -61,7 +62,7 @@ class ShippingAddress(EmbeddedDocument):
 class PaymentInfo(EmbeddedDocument):
     method = StringField(
         max_length=30,
-        choices=['gcash', 'bank_transfer', 'cod', 'maya', 'instapay', 'other'],
+        choices=['gcash', 'bank_transfer', 'maya', 'instapay', 'other'],
         required=True
     )
     status = StringField(

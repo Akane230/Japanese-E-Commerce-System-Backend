@@ -153,8 +153,11 @@ def cancel_order_view(request, order_id):
     if not order or order.user_id != user_id:
         return err('Order not found.', status_code=status.HTTP_404_NOT_FOUND, error='NotFound')
 
-    if order.status not in ('pending', 'payment_pending'):
-        return err(f'Cannot cancel order in status: {order.status}', status_code=status.HTTP_400_BAD_REQUEST)
+    if order.status in ('shipped', 'in_transit', 'out_for_delivery', 'delivered', 'refunded', 'cancelled'):
+        return err(
+            f'Cannot cancel order in status: {order.status}',
+            status_code=status.HTTP_400_BAD_REQUEST,
+        )
 
     try:
         order = cancel_order(order, reason=request.data.get('reason', ''), actor=user_id)
@@ -179,6 +182,17 @@ def admin_order_list(request):
 
     if user_id := request.query_params.get('user_id'):
         qs = qs.filter(user_id=user_id)
+
+    if search := request.query_params.get('search'):
+        # Search in order_number and user_id
+        qs = qs.filter(
+            __raw__={
+                '$or': [
+                    {'order_number': {'$regex': search, '$options': 'i'}},
+                    {'user_id': {'$regex': search, '$options': 'i'}}
+                ]
+            }
+        )
 
     paginator = StandardPagination()
     page = paginator.paginate_queryset(list(qs), request)
