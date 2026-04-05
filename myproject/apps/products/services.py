@@ -19,6 +19,7 @@ def get_product_queryset(
     sort_by: str = '-created_at',
     is_featured: bool = False,
     is_active: bool = True,
+    in_stock: bool = True,
     tag: Optional[str] = None,
 ):
     """Build filtered/sorted product queryset."""
@@ -48,6 +49,24 @@ def get_product_queryset(
     if search:
         # Basic contains search — for production use MongoDB Atlas Search
         qs = qs.filter(name__icontains=search)
+
+    if in_stock:
+        from apps.inventory.models import Inventory
+
+        inventory_items = Inventory.objects(__raw__={
+            '$or': [
+                {'is_tracked': False},
+                {'quantity_available': {'$gt': 0}},
+                {'allow_backorder': True},
+            ]
+        })
+        product_ids = [item.product_id for item in inventory_items]
+
+        # If we have no matching inventory records, return empty queryset.
+        if not product_ids:
+            return Product.objects(id__in=[])
+
+        qs = qs.filter(id__in=product_ids)
 
     # Sorting - MongoEngine supports embedded field ordering with proper syntax
     sort_map = {
@@ -94,6 +113,13 @@ def generate_unique_slug(name: str, existing_id=None) -> str:
 def get_product_with_inventory(slug: str) -> dict:
     """Fetch product + inventory data merged."""
     product = Product.objects(slug=slug, is_active=True).first()
+    if not product:
+        # Fallback by DB id for cases where order items store ID instead of slug
+        try:
+            product = Product.objects(id=slug, is_active=True).first()
+        except Exception:
+            product = None
+
     if not product:
         return None
 
