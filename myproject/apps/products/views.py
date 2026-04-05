@@ -93,6 +93,7 @@ def product_list(request):
         search=search or None,
         sort_by=sort_by,
         is_featured=is_featured or None,
+        in_stock=True,
         tag=tag,
     )
 
@@ -105,7 +106,7 @@ def product_list(request):
 @permission_classes([AllowAny])
 def product_featured(request):
     """GET /api/products/featured/"""
-    qs = get_product_queryset(is_featured=True, sort_by='-created_at')
+    qs = get_product_queryset(is_featured=True, sort_by='-created_at', in_stock=True)
     return ok(ProductListSerializer(list(qs[:12]), many=True).data)
 
 
@@ -120,7 +121,7 @@ def product_search(request):
             message='Search query required.',
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
         )
-    qs = get_product_queryset(search=query, sort_by='rating')
+    qs = get_product_queryset(search=query, sort_by='rating', in_stock=True)
     paginator = StandardPagination()
     page = paginator.paginate_queryset(qs, request)
     return paginator.get_paginated_response(ProductListSerializer(page, many=True).data)
