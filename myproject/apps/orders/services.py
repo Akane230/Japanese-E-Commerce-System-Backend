@@ -91,6 +91,7 @@ def create_order_from_cart(
             desc = product.description
             order_items.append(OrderItem(
                 product_id=str(product.id),
+                slug=product.slug,
                 sku=product.sku,
                 name=product.name,
                 name_ja=desc.ja if desc else '',
@@ -156,6 +157,10 @@ def create_order_from_cart(
         )]
     )
     order.save()
+
+    # Automatically confirm COD orders immediately (no manual proof step)
+    if payment_method == 'cod':
+        order = confirm_payment(order, transaction_id=f'COD-{order.order_number}', provider='cod')
 
     logger.info(f'Created order {order.order_number} for user {user_id}, total={grand_total} {currency}')
     return order

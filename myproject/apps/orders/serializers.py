@@ -15,6 +15,7 @@ class ShippingAddressSerializer(serializers.Serializer):
 
 class OrderItemSerializer(serializers.Serializer):
     product_id = serializers.CharField()
+    slug = serializers.CharField(allow_blank=True, required=False)
     name = serializers.CharField()
     name_ja = serializers.CharField(allow_blank=True, required=False)
     thumbnail = serializers.CharField(allow_blank=True, required=False)
